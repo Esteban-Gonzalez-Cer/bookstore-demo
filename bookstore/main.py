@@ -5,12 +5,11 @@ uvicorn bookstore.main:app --port 8000
 
 from __future__ import annotations
 
-import os
 from typing import Any
 
 from fastapi import FastAPI
 
-from bookstore.observability import init_sentry
+from bookstore.observability import init_sentry, release
 
 # Error reporting starts before the routes are defined: the SDK wraps each route as it is made,
 # and only a wrapped route reports the request's JSON body with a crash.
@@ -26,7 +25,7 @@ def create_app() -> FastAPI:
 
     @app.get("/health")
     def health() -> dict[str, Any]:
-        return {"ok": True, "release": os.environ.get("APP_RELEASE", "dev")}
+        return {"ok": True, "release": release()}
 
     return app
 
