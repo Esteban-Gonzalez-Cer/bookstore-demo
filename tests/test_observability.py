@@ -97,4 +97,3 @@ def test_release_without_a_commit(monkeypatch):
     monkeypatch.setenv("APP_RELEASE", "1.2.0")
     monkeypatch.setenv("GIT_COMMIT_SHA", "not-a-sha")
     assert observability.release() == "1.2.0"
-
