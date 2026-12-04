@@ -67,3 +67,33 @@ def test_scrub_drops_a_raw_body():
 def test_reporting_is_off_without_a_dsn(monkeypatch):
     monkeypatch.delenv("SENTRY_DSN", raising=False)
     assert observability.init_sentry() is False
+
+
+SHA = "4ac1ffd28609" + "0" * 28
+
+
+def clear_commits(monkeypatch):
+    for name in observability.COMMIT_VARIABLES:
+        monkeypatch.delenv(name, raising=False)
+
+
+def test_release_reads_the_hosts_commit(monkeypatch):
+    clear_commits(monkeypatch)
+    monkeypatch.setenv("APP_RELEASE", "dev")  # the image's default
+    monkeypatch.setenv("RENDER_GIT_COMMIT", SHA)
+    assert observability.release() == SHA
+
+
+def test_release_prefers_our_own_commit(monkeypatch):
+    clear_commits(monkeypatch)
+    monkeypatch.setenv("APP_RELEASE", SHA.upper())
+    monkeypatch.setenv("RENDER_GIT_COMMIT", "f" * 40)
+    assert observability.release() == SHA
+
+
+def test_release_without_a_commit(monkeypatch):
+    clear_commits(monkeypatch)
+    assert observability.release() == "dev"
+    monkeypatch.setenv("APP_RELEASE", "1.2.0")
+    monkeypatch.setenv("GIT_COMMIT_SHA", "not-a-sha")
+    assert observability.release() == "1.2.0"

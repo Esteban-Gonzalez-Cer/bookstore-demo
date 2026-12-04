@@ -3,12 +3,27 @@
 from __future__ import annotations
 
 import os
+import re
 from typing import Any
 
 import sentry_sdk
 
 DROPPED_REQUEST_KEYS = ("headers", "cookies", "env", "data")
 FRAME_EXTRAS = ("vars", "pre_context", "context_line", "post_context")
+# Where hosts put the deployed commit: our own build argument first, then Render, Railway and
+# a generic name.
+COMMIT_VARIABLES = ("APP_RELEASE", "RENDER_GIT_COMMIT", "RAILWAY_GIT_COMMIT_SHA", "GIT_COMMIT_SHA")
+_SHA = re.compile(r"[0-9a-f]{40}")
+
+
+def release() -> str:
+    """The deployed commit: the first full commit SHA in `COMMIT_VARIABLES`, else
+    `APP_RELEASE` as given, else "dev"."""
+    for name in COMMIT_VARIABLES:
+        value = os.environ.get(name, "").strip().lower()
+        if _SHA.fullmatch(value):
+            return value
+    return os.environ.get("APP_RELEASE", "").strip() or "dev"
 
 
 def _frames(event: dict[str, Any]) -> list[dict[str, Any]]:
@@ -51,7 +66,7 @@ def init_sentry() -> bool:
         return False
     sentry_sdk.init(
         dsn=dsn,
-        release=os.environ.get("APP_RELEASE") or None,
+        release=release(),
         environment=os.environ.get("APP_ENV", "demo"),
         server_name="bookstore",
         in_app_include=["bookstore"],
