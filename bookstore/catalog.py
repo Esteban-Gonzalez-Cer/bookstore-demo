@@ -33,7 +33,7 @@ def page_of(books: list[Book], page: int, size: int) -> dict[str, Any]:
         "size": size,
         "total": len(books),
         "items": [book_view(b) for b in items],
-        "last_title": items[-1].title,
+        "last_title": items[-1].title if items else None,
     }
 
 
