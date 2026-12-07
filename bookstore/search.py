@@ -20,7 +20,8 @@ def matches(book: Book, words: list[str]) -> bool:
 def score(book: Book, words: list[str]) -> int:
     """Title hits count double; a hit in the subtitle adds one."""
     title = sum(2 for w in words if w in book.title.lower())
-    subtitle = sum(1 for w in words if w in book.subtitle.lower())
+    subtitle_text = (book.subtitle or "").lower()
+    subtitle = sum(1 for w in words if w in subtitle_text)
     return title + subtitle
 
 
